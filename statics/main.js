@@ -2,8 +2,6 @@
   'use strict';
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  document.getElementById('yr').textContent = new Date().getFullYear();
-
   /* Mobile menu */
   var burger = document.querySelector('.burger'), menu = document.getElementById('menu');
   burger.addEventListener('click', function () {
@@ -39,7 +37,7 @@
   play();
 
   /* Typing roles */
-  var roles = ['Assistant IT Manager', 'Software Engineer', 'Cybersecurity MSc Candidate', 'Cover Song Creator'];
+  var roles = ['Assistant IT Manager', 'Cybersecurity MSc Candidate', 'Software Engineer', 'Cover Song Creator'];
   var el = document.getElementById('typed'), r = 0, c = 0, del = false;
   function type() {
     var w = roles[r];
@@ -92,29 +90,29 @@
     i.addEventListener('error', function () { i.parentNode.style.display = 'none'; });
   });
 
-  /* Floating golden sparkles with mouse parallax */
-  var cv = document.getElementById('net'), ctx = cv.getContext('2d'), pts = [], mx = 0, my = 0, W, H, t = 0;
+  /* Matrix-style code rain background */
+  var cv = document.getElementById('net'), ctx = cv.getContext('2d'), fs = 16, W, H, drops = [], last = 0;
+  var chars = '01{}[]<>/\\#$%&*+=;:ABCDEF'.split('');
   function size() {
     W = cv.width = innerWidth; H = cv.height = innerHeight;
-    pts = [];
-    var n = Math.min(80, Math.floor(W * H / 14000));
-    for (var i = 0; i < n; i++) pts.push({ x: Math.random() * W, y: Math.random() * H, z: Math.random() * .8 + .2, v: Math.random() * .35 + .1, tw: Math.random() * .03 + .01, ph: Math.random() * 6.3 });
+    drops = [];
+    for (var i = 0; i < Math.floor(W / fs); i++) drops.push(Math.random() * H / fs);
+    ctx.fillStyle = '#04080c'; ctx.fillRect(0, 0, W, H);
   }
   addEventListener('resize', size); size();
-  addEventListener('mousemove', function (e) { mx = e.clientX / W - .5; my = e.clientY / H - .5; });
-  function draw() {
-    t++;
-    ctx.clearRect(0, 0, W, H);
-    pts.forEach(function (p) {
-      if (!reduce) { p.y -= p.v * p.z; p.x += Math.sin(t * .01 + p.ph) * .15; }
-      if (p.y < -5) { p.y = H + 5; p.x = Math.random() * W; }
-      var a = .35 + .65 * Math.abs(Math.sin(t * p.tw + p.ph)), x = p.x + mx * 30 * p.z, y = p.y + my * 30 * p.z;
-      ctx.fillStyle = 'rgba(244,215,122,' + a * .12 * p.z + ')';
-      ctx.beginPath(); ctx.arc(x, y, p.z * 6, 0, 6.3); ctx.fill();
-      ctx.fillStyle = 'rgba(255,240,180,' + a * p.z + ')';
-      ctx.beginPath(); ctx.arc(x, y, p.z * 1.8, 0, 6.3); ctx.fill();
-    });
-    if (!reduce) requestAnimationFrame(draw);
+  function step() {
+    ctx.fillStyle = 'rgba(4,8,12,.1)'; ctx.fillRect(0, 0, W, H);
+    ctx.font = fs + 'px "JetBrains Mono", monospace';
+    for (var i = 0; i < drops.length; i++) {
+      ctx.fillStyle = Math.random() > .97 ? '#d6fff0' : 'rgba(0,255,156,.85)';
+      ctx.fillText(chars[Math.floor(Math.random() * chars.length)], i * fs, drops[i] * fs);
+      if (drops[i] * fs > H && Math.random() > .975) drops[i] = 0;
+      drops[i]++;
+    }
   }
-  draw();
+  function loop(ts) {
+    if (ts - last > 60) { step(); last = ts; }
+    requestAnimationFrame(loop);
+  }
+  if (reduce) { for (var k = 0; k < 40; k++) step(); } else { requestAnimationFrame(loop); }
 })();
